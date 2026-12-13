@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二模英文特訓</title><style>body{font:17px system-ui;background:#f0f4f8;color:#18334b;margin:0}main{max-width:580px;margin:auto;padding:22px}section{background:white;padding:22px;border-radius:18px;margin:16px 0}button,select{font:inherit;padding:14px;border:1px solid #cbd5df;border-radius:10px;background:white;color:inherit;width:100%;margin:5px 0;text-align:left}button.primary{background:#215b78;color:white;text-align:center}button:disabled{opacity:.85}small{color:#52677a}progress{width:100%;accent-color:#215b78}h1{font-size:26px}#feedback{line-height:1.7}</style><main><small>國三｜第一～四冊考前複習</small><h1>英文單字片語特訓</h1><section id="home"><p>選擇練習模式</p><select id="mode"><option value="all">綜合測驗</option><option value="word">單字記憶</option><option value="phrase">片語與固定搭配</option><option value="mix">易混淆單字</option><option value="wrong">錯題重練</option></select><select id="count"><option>10</option><option selected>20</option><option>30</option><option value="999">全部</option></select><button class="primary" onclick="start()">開始測驗</button><p id="stats"></p></section><section id="quiz" hidden><small id="status"></small><progress id="progress"></progress><h2 id="question"></h2><div id="choices"></div><p id="feedback" aria-live="polite"></p><button id="next" class="primary" hidden onclick="advance()">下一題</button><button onclick="home()">返回首頁</button></section><section id="result" hidden><h2 id="score"></h2><div id="review"></div><button class="primary" onclick="home()">返回首頁／再練習</button></section><small>依目前可辨識試卷字詞編製；例句及干擾選項為新編練習。</small></main><script>
+const words=`postcard|明信片
+visitor|訪客
+height|高度
+shower|淋浴
+exercise|練習；運動
+item|項目
+fall|跌倒
+last|持續
+middle|中間
+hang|懸掛
+blank|空白的
+wear|穿戴
+goose|鵝
+tip|小費
+file|檔案
+error|錯誤
+expect|預期
+fail|失敗
+common|共同的
+difficult|困難的
+mean|不友善的
+own|擁有
+traffic|交通流量
+shoulder|肩膀
+foreign|外國的
+angle|角度
+medium|中等的
+probably|很可能
+needless|不必要的
+bill|帳單
+juggling|雜耍
+partner|伴侶
+feather|羽毛
+climb|攀爬
+surfing|衝浪
+interview|面試
+moment|時刻
+across|穿越
+successful|成功的
+expensive|昂貴的
+suddenly|突然
+notice|注意到
+reach|到達；伸手碰到
+raise|舉起；提高
+borrow|借入
+lend|借出`.split('\n').map(x=>x.split('|'));
+const rows=`phrase|take ___（服藥）|medicine|exercise|turns|notes|take medicine＝服藥。
+phrase|have a bad ___（重重摔一跤）|fall|fire|file|tip|fall 在此是名詞，指跌倒。
+phrase|get ___ the bus（下公車）|off|of|at|by|get off the bus＝下公車。
+phrase|dream ___ owning a bakery|of|at|to|on|dream of doing＝夢想做某事。
+phrase|finish ___ homework|doing|to do|do|does|finish 後接 V-ing。
+phrase|answer the ___（應門）|door|question|bus|price|answer the door＝應門。
+phrase|My mind went ___.（腦袋一片空白）|blank|bright|wide|busy|go blank＝變得一片空白。
+phrase|pay the ___（付出代價）|price|tip|file|height|pay the price＝付出代價。
+phrase|take ___ doing housework（輪流做家事）|turns|times|ways|days|take turns doing＝輪流做。
+phrase|tell Sam ___ Ray（分辨兩人）|from|to|with|for|tell A from B＝分辨A與B。
+phrase|the answer ___ the question|to|of|at|on|the answer to＝……的答案。
+phrase|She was over the ___.（非常開心）|moon|sky|sun|world|over the moon＝非常開心。
+phrase|have a lot in ___（許多共同點）|common|mind|fact|person|have a lot in common。
+phrase|He failed ___ the test.（未能通過）|to pass|passing|pass|passed|fail to V＝未能做某事。
+phrase|She didn't sleep ___ midnight.|until|for|on|to|not...until＝直到……才。
+phrase|make a ___（生火）|fire|fall|file|floor|make a fire＝生火。
+phrase|be on a ___（節食）|diet|dish|trip|date|be on a diet＝正在節食。
+phrase|I learned English by ___ to songs.|listening|listen|to listen|listened|介系詞 by 後接 V-ing。
+phrase|I'm ___ the weather.（身體不舒服）|under|over|on|at|under the weather＝身體不舒服。
+phrase|It's ___ my way home.（在回家途中）|on|at|by|of|on one's way＝在途中。
+mix|May I ___ a pen from you?|borrow|lend|pay|cost|borrow A from B＝向B借入A。
+mix|Can you ___ me a pen?|lend|borrow|cost|spend|lend 人 物＝借出物品給某人。
+mix|I ___ two hours studying.|spent|took|cost|paid|人＋spend＋時間＋V-ing。
+mix|It ___ me two hours to study.|took|spent|paid|lent|It takes 人 時間 to V。
+mix|The book ___ me $100.|cost|spent|paid|borrowed|物＋cost＋人＋金錢。
+mix|I ___ $100 for the book.|paid|cost|took|lent|人＋pay＋金錢＋for＋物。
+mix|He studies ___ every day.（努力）|hard|hardly|harder than|hardest|hard＝努力地；hardly＝幾乎不。
+mix|He ___ ever exercises.（幾乎不）|hardly|hard|harder|hardest|hardly ever＝幾乎從不。
+mix|Please ___ your hand.|raise|reach|wear|hang|raise your hand＝舉手。
+mix|The shelf is too high. I can't ___ it.|reach|raise|lend|pay|reach＝伸手碰到。
+mix|I go to school ___ bus.|by|in|at|of|by bus＝搭公車。
+mix|She rides ___ her dad's car.|in|by|at|to|in a car＝在車內搭乘。
+mix|I need a small dress. Give me a small ___.|one|ones|them|those|one 代替單數可數名詞。
+mix|Do you have apples? Yes, I have some small ___.|ones|one|it|that|ones 代替複數可數名詞。`.split('\n').map(x=>x.split('|'));
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);const bank=[];words.forEach(([en,zh],i)=>{bank.push({id:'w'+i,cat:'word',q:en+' 的中文意思是？',a:zh,o:shuffle(words.filter(x=>x[0]!==en)).slice(0,3).map(x=>x[1]),e:en+'＝'+zh});bank.push({id:'r'+i,cat:'word',q:zh+' 的英文是？',a:en,o:shuffle(words.filter(x=>x[0]!==en)).slice(0,3).map(x=>x[0]),e:en+'＝'+zh})});rows.forEach(([cat,q,a,b,c,d,e],i)=>bank.push({id:'p'+i,cat,q,a,o:[b,c,d],e}));let wrong=new Set(),total=0,correct=0;try{let s=JSON.parse(localStorage.getItem('englishQuiz')||'{}');wrong=new Set(s.wrong||[]);total=s.total||0;correct=s.correct||0}catch{}let list=[],i=0,points=0,miss=[];const $=id=>document.getElementById(id);function save(){try{localStorage.setItem('englishQuiz',JSON.stringify({wrong:[...wrong],total,correct}))}catch{}}function home(){$('home').hidden=false;$('quiz').hidden=true;$('result').hidden=true;$('stats').textContent=`題庫 ${bank.length} 題｜待重練 ${wrong.size} 題｜累計正確率 ${total?Math.round(correct/total*100):0}%`;}function start(){let m=$('mode').value;list=shuffle(bank.filter(q=>m==='all'||(m==='wrong'?wrong.has(q.id):q.cat===m))).slice(0,+$('count').value);if(!list.length){alert('目前沒有待重練錯題');return}i=points=0;miss=[];$('home').hidden=true;$('quiz').hidden=false;show()}function show(){let q=list[i];$('status').textContent=`第 ${i+1} / ${list.length} 題`; $('progress').max=list.length;$('progress').value=i;$('question').textContent=q.q;$('feedback').textContent='';$('next').hidden=true;$('choices').replaceChildren();shuffle([q.a,...q.o]).forEach(v=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>answer(v,b);$('choices').append(b)})}function answer(v,b){let q=list[i],ok=v===q.a;total++;if(ok){points++;correct++;wrong.delete(q.id)}else{wrong.add(q.id);miss.push(q)}save();for(let x of $('choices').children){x.disabled=true;if(x.textContent===q.a)x.style.background='#d8efdf';else if(x===b)x.style.background='#f8d9d9'}$('feedback').textContent=(ok?'答對了！':'答錯了。正解：'+q.a+'。')+' '+q.e;$('next').hidden=false}function advance(){if(++i<list.length){show();return}$('quiz').hidden=true;$('result').hidden=false;$('score').textContent=`答對 ${points}/${list.length} 題（${Math.round(points/list.length*100)}%）`;$('review').replaceChildren();miss.forEach(q=>{let p=document.createElement('p');p.textContent=q.q+' → '+q.a+'｜'+q.e;$('review').append(p)})}home();</script></html>
